@@ -4,59 +4,103 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOVA AI</title>
+<title>NOVA AI Assistant</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
   background: #050b16;
   color: white;
   font-family: Arial, sans-serif;
+  min-height: 100vh;
   text-align: center;
 }
 
 header {
-  padding: 25px;
+  padding: 25px 10px;
   color: #00d9ff;
-  font-size: 28px;
-  letter-spacing: 5px;
+  font-size: 30px;
+  letter-spacing: 8px;
+  font-weight: bold;
 }
 
 .circle {
-  width: 190px;
-  height: 190px;
+  width: 165px;
+  height: 165px;
   border: 3px solid #00d9ff;
   border-radius: 50%;
-  margin: 65px auto 25px;
+  margin: 25px auto;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 65px;
+  color: #00d9ff;
   box-shadow: 0 0 30px #00d9ff;
-  font-size: 35px;
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 10px #00d9ff; }
+  to { box-shadow: 0 0 35px #00d9ff; }
+}
+
+h2 { margin-bottom: 5px; }
+
+#status {
+  color: #00d9ff;
+  margin: 18px;
+  min-height: 20px;
 }
 
 button {
   background: #00d9ff;
-  border: none;
-  border-radius: 30px;
-  padding: 15px 35px;
-  font-size: 17px;
-  font-weight: bold;
   color: #00101a;
+  border: none;
+  padding: 14px 22px;
+  margin: 7px;
+  border-radius: 25px;
+  font-weight: bold;
+  font-size: 14px;
 }
 
-#status {
-  color: #00d9ff;
-  margin: 25px;
+button:active { opacity: .7; }
+
+.panel {
+  width: 90%;
+  max-width: 500px;
+  margin: 20px auto;
+  padding: 18px;
+  border: 1px solid #123b50;
+  border-radius: 15px;
+  background: #0b1728;
+}
+
+#chat {
+  height: 180px;
+  overflow-y: auto;
+  text-align: left;
+  padding: 10px;
+  background: #050b16;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+input, select {
+  width: 90%;
+  padding: 13px;
+  margin: 8px;
+  border: 1px solid #00d9ff;
+  border-radius: 10px;
+  background: #050b16;
+  color: white;
+  font-size: 15px;
 }
 
 footer {
-  color: #718096;
-  margin-top: 70px;
+  padding: 25px;
+  color: #64748b;
   font-size: 12px;
 }
 </style>
@@ -69,59 +113,216 @@ footer {
 <div class="circle">N</div>
 
 <h2>Personal AI Assistant</h2>
+<p id="status">SYSTEM READY</p>
 
-<p id="status">System Ready</p>
+<button onclick="activate()">ACTIVATE NOVA</button>
+<button onclick="listen()">🎙️ TALK TO NOVA</button>
 
-<button onclick="startNOVA()">ACTIVATE NOVA</button>
-<button onclick="listenNOVA()">🎙️ TALK TO NOVA</button>
+<div class="panel">
+  <h3>Language</h3>
+  <select id="language">
+    <option value="en-US">English</option>
+    <option value="hi-IN">Hindi</option>
+    <option value="ne-NP">Nepali</option>
+  </select>
+</div>
 
-<p id="command"></p>
-<footer>ADVANCED AI SYSTEM • VERSION 1.0</footer>
+<div class="panel">
+  <h3>NOVA CONVERSATION</h3>
+
+  <div id="chat">
+    <p><b>NOVA:</b> Hello! I am NOVA. How can I help you?</p>
+  </div>
+
+  <input id="message" type="text"
+    placeholder="Type your command here...">
+
+  <button onclick="sendMessage()">SEND</button>
+  <button onclick="stopSpeaking()">STOP VOICE</button>
+</div>
+
+<footer>
+  NOVA AI • VERSION 1.0<br>
+  PERSONAL ASSISTANT PROTOTYPE
+</footer>
 
 <script>
 
-function startNOVA() {
+let recognition;
+let listening = false;
+
+function activate() {
   document.getElementById("status").innerText =
     "NOVA SYSTEM ACTIVATED";
+
+  speak("Hello! I am NOVA. Your assistant is ready.");
 }
 
-function listenNOVA() {
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-    document.getElementById("status").innerText =
-      "Voice recognition not supported here. Try Chrome.";
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
     return;
   }
 
-  const recognition = new SpeechRecognition();
+  speechSynthesis.cancel();
 
-  recognition.lang = "en-US";
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = document.getElementById("language").value;
+  speech.rate = 1;
+
+  speechSynthesis.speak(speech);
+}
+
+function stopSpeaking() {
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+}
+
+function addMessage(sender, text) {
+  const chat = document.getElementById("chat");
+  const p = document.createElement("p");
+  const bold = document.createElement("b");
+
+  bold.textContent = sender + ": ";
+  p.appendChild(bold);
+  p.appendChild(document.createTextNode(text));
+
+  chat.appendChild(p);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function listen() {
+  const SpeechAPI =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechAPI) {
+    document.getElementById("status").innerText =
+      "Please use a supported version of Chrome.";
+    return;
+  }
+
+  if (listening && recognition) {
+    recognition.stop();
+    return;
+  }
+
+  recognition = new SpeechAPI();
+  recognition.lang = document.getElementById("language").value;
+  recognition.continuous = false;
   recognition.interimResults = false;
 
-  document.getElementById("status").innerText =
-    "NOVA IS LISTENING...";
+  recognition.onstart = function() {
+    listening = true;
+    document.getElementById("status").innerText =
+      "NOVA IS LISTENING...";
+  };
 
   recognition.onresult = function(event) {
     const words = event.results[0][0].transcript;
 
-    document.getElementById("command").innerText =
-      "You said: " + words;
-
-    document.getElementById("status").innerText =
-      "COMMAND RECEIVED";
+    document.getElementById("message").value = words;
+    addMessage("YOU", words);
+    processCommand(words);
   };
 
   recognition.onerror = function(event) {
     document.getElementById("status").innerText =
-      "Error: " + event.error;
+      "Voice error: " + event.error;
   };
 
-  recognition.start();
+  recognition.onend = function() {
+    listening = false;
+    if (document.getElementById("status").innerText ===
+        "NOVA IS LISTENING...") {
+      document.getElementById("status").innerText =
+        "SYSTEM READY";
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    document.getElementById("status").innerText =
+      "Please try again.";
+  }
 }
-  
+
+function sendMessage() {
+  const input = document.getElementById("message");
+  const words = input.value.trim();
+
+  if (!words) return;
+
+  addMessage("YOU", words);
+  input.value = "";
+
+  processCommand(words);
+}
+
+function processCommand(words) {
+  const command = words.toLowerCase().trim();
+  let reply = "";
+
+  if (command.includes("hello") ||
+      command.includes("namaste") ||
+      command.includes("नमस्ते")) {
+    reply = "Hello! Nice to hear from you.";
+  }
+
+  else if (command.includes("your name")) {
+    reply = "My name is NOVA, your personal assistant.";
+  }
+
+  else if (command.includes("how are you")) {
+    reply = "I am functioning perfectly. Thank you!";
+  }
+
+  else if (command.includes("joke")) {
+    reply = "Why did the computer go to the doctor? Because it had a virus!";
+  }
+
+  else if (command.includes("time")) {
+    reply = "The time is " +
+      new Date().toLocaleTimeString();
+  }
+
+  else if (command.includes("date")) {
+    reply = "Today's date is " +
+      new Date().toLocaleDateString();
+  }
+
+  else if (command.includes("open youtube")) {
+    reply = "Opening YouTube.";
+    addMessage("NOVA", reply);
+    speak(reply);
+    window.open("https://www.youtube.com", "_blank");
+    return;
+  }
+
+  else if (command.includes("open google")) {
+    reply = "Opening Google.";
+    addMessage("NOVA", reply);
+    speak(reply);
+    window.open("https://www.google.com", "_blank");
+    return;
+  }
+
+  else if (command.includes("thank")) {
+    reply = "You're welcome!";
+  }
+
+  else {
+    reply = "I heard you, but I don't know how to perform that command yet. My AI brain will be connected in a future update.";
+  }
+
+  addMessage("NOVA", reply);
+  speak(reply);
+
+  document.getElementById("status").innerText =
+    "COMMAND COMPLETED";
+}
+
 </script>
 
 </body>

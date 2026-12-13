@@ -73,14 +73,55 @@ footer {
 <p id="status">System Ready</p>
 
 <button onclick="startNOVA()">ACTIVATE NOVA</button>
+<button onclick="listenNOVA()">🎙️ TALK TO NOVA</button>
 
+<p id="command"></p>
 <footer>ADVANCED AI SYSTEM • VERSION 1.0</footer>
 
 <script>
+
 function startNOVA() {
   document.getElementById("status").innerText =
     "NOVA SYSTEM ACTIVATED";
 }
+
+function listenNOVA() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    document.getElementById("status").innerText =
+      "Voice recognition not supported here. Try Chrome.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+
+  document.getElementById("status").innerText =
+    "NOVA IS LISTENING...";
+
+  recognition.onresult = function(event) {
+    const words = event.results[0][0].transcript;
+
+    document.getElementById("command").innerText =
+      "You said: " + words;
+
+    document.getElementById("status").innerText =
+      "COMMAND RECEIVED";
+  };
+
+  recognition.onerror = function(event) {
+    document.getElementById("status").innerText =
+      "Error: " + event.error;
+  };
+
+  recognition.start();
+}
+  
 </script>
 
 </body>

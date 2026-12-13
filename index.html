@@ -5,325 +5,200 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NOVA AI Assistant</title>
-
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: #050b16;
-  color: white;
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
-  text-align: center;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b18;color:#eaf6ff;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;justify-content:center;padding:18px;
 }
-
-header {
-  padding: 25px 10px;
-  color: #00d9ff;
-  font-size: 30px;
-  letter-spacing: 8px;
-  font-weight: bold;
+.app{width:100%;max-width:520px}
+h1{text-align:center;color:#39d9ff;letter-spacing:5px}
+.sub{text-align:center;color:#8ba9bd;margin-bottom:20px}
+.orb{
+ width:125px;height:125px;margin:20px auto;
+ border-radius:50%;border:3px solid #25dfff;
+ box-shadow:0 0 25px #00cfff, inset 0 0 25px #00cfff;
+ display:grid;place-items:center;font-size:38px;
+ color:#42e7ff;
 }
-
-.circle {
-  width: 165px;
-  height: 165px;
-  border: 3px solid #00d9ff;
-  border-radius: 50%;
-  margin: 25px auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 65px;
-  color: #00d9ff;
-  box-shadow: 0 0 30px #00d9ff;
-  animation: glow 2s infinite alternate;
+.status{text-align:center;color:#70dfff;margin:12px}
+.controls{display:flex;gap:8px;margin:15px 0}
+button,select,input{
+ border:1px solid #17617b;background:#0c2032;
+ color:white;border-radius:10px;padding:12px;font-size:15px;
 }
-
-@keyframes glow {
-  from { box-shadow: 0 0 10px #00d9ff; }
-  to { box-shadow: 0 0 35px #00d9ff; }
+button{cursor:pointer}
+#activate{width:100%;background:#087d9e}
+.chat{
+ height:300px;overflow:auto;border:1px solid #16455b;
+ border-radius:12px;padding:12px;background:#081522;
 }
-
-h2 { margin-bottom: 5px; }
-
-#status {
-  color: #00d9ff;
-  margin: 18px;
-  min-height: 20px;
-}
-
-button {
-  background: #00d9ff;
-  color: #00101a;
-  border: none;
-  padding: 14px 22px;
-  margin: 7px;
-  border-radius: 25px;
-  font-weight: bold;
-  font-size: 14px;
-}
-
-button:active { opacity: .7; }
-
-.panel {
-  width: 90%;
-  max-width: 500px;
-  margin: 20px auto;
-  padding: 18px;
-  border: 1px solid #123b50;
-  border-radius: 15px;
-  background: #0b1728;
-}
-
-#chat {
-  height: 180px;
-  overflow-y: auto;
-  text-align: left;
-  padding: 10px;
-  background: #050b16;
-  border-radius: 10px;
-  font-size: 14px;
-}
-
-input, select {
-  width: 90%;
-  padding: 13px;
-  margin: 8px;
-  border: 1px solid #00d9ff;
-  border-radius: 10px;
-  background: #050b16;
-  color: white;
-  font-size: 15px;
-}
-
-footer {
-  padding: 25px;
-  color: #64748b;
-  font-size: 12px;
-}
+.msg{padding:10px;margin:8px 0;border-radius:10px;line-height:1.5}
+.user{background:#123e5a;text-align:right}
+.bot{background:#102a39}
+.entry{display:flex;gap:8px;margin-top:12px}
+.entry input{flex:1;min-width:0}
+.entry button{background:#087d9e}
+.small{font-size:12px;color:#7895a8;text-align:center;margin-top:15px}
 </style>
 </head>
-
 <body>
+<div class="app">
+<h1>N O V A</h1>
+<div class="sub">YOUR PERSONAL AI ASSISTANT</div>
 
-<header>N O V A</header>
+<div class="orb">✦</div>
+<div class="status" id="status">NOVA is sleeping</div>
+<button id="activate">ACTIVATE NOVA</button>
 
-<div class="circle">N</div>
-
-<h2>Personal AI Assistant</h2>
-<p id="status">SYSTEM READY</p>
-
-<button onclick="activate()">ACTIVATE NOVA</button>
-<button onclick="listen()">🎙️ TALK TO NOVA</button>
-
-<div class="panel">
-  <h3>Language</h3>
-  <select id="language">
-    <option value="en-US">English</option>
-    <option value="hi-IN">Hindi</option>
-    <option value="ne-NP">Nepali</option>
-  </select>
+<div class="controls">
+<select id="language">
+<option value="en-US">English</option>
+<option value="hi-IN">Hindi</option>
+<option value="ne-NP">Nepali</option>
+</select>
+<button onclick="listen()">🎙️ Speak</button>
+<button onclick="clearChat()">Clear</button>
 </div>
 
-<div class="panel">
-  <h3>NOVA CONVERSATION</h3>
-
-  <div id="chat">
-    <p><b>NOVA:</b> Hello! I am NOVA. How can I help you?</p>
-  </div>
-
-  <input id="message" type="text"
-    placeholder="Type your command here...">
-
-  <button onclick="sendMessage()">SEND</button>
-  <button onclick="stopSpeaking()">STOP VOICE</button>
+<div class="chat" id="chat">
+<div class="msg bot">Hello! I am NOVA. How can I help you?</div>
 </div>
 
-<footer>
-  NOVA AI • VERSION 1.0<br>
-  PERSONAL ASSISTANT PROTOTYPE
-</footer>
+<div class="entry">
+<input id="input" placeholder="Talk to NOVA..." />
+<button onclick="send()">Send</button>
+</div>
+<div class="small">NOVA 2.0 • Browser-based assistant</div>
+</div>
 
 <script>
+const chat=document.getElementById("chat");
+const statusText=document.getElementById("status");
+const input=document.getElementById("input");
+const language=document.getElementById("language");
 
-let recognition;
-let listening = false;
+let active=false;
+let recognition=null;
 
-function activate() {
-  document.getElementById("status").innerText =
-    "NOVA SYSTEM ACTIVATED";
-
-  speak("Hello! I am NOVA. Your assistant is ready.");
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
 }
 
-function speak(text) {
-  if (!("speechSynthesis" in window)) {
-    return;
-  }
-
-  speechSynthesis.cancel();
-
-  const speech = new SpeechSynthesisUtterance(text);
-  speech.lang = document.getElementById("language").value;
-  speech.rate = 1;
-
-  speechSynthesis.speak(speech);
+function speak(text){
+ if(!("speechSynthesis" in window)) return;
+ speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.lang=language.value;
+ speech.rate=0.95;
+ speechSynthesis.speak(speech);
 }
 
-function stopSpeaking() {
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-  }
+function reply(text){
+ addMessage(text,"bot");
+ speak(text);
 }
 
-function addMessage(sender, text) {
-  const chat = document.getElementById("chat");
-  const p = document.createElement("p");
-  const bold = document.createElement("b");
+document.getElementById("activate").onclick=()=>{
+ active=!active;
+ statusText.textContent=active?"NOVA is online":"NOVA is sleeping";
+ document.getElementById("activate").textContent=
+ active?"DEACTIVATE NOVA":"ACTIVATE NOVA";
+ if(active) reply("Systems online. Hello! I am NOVA. Ready to assist you.");
+};
 
-  bold.textContent = sender + ": ";
-  p.appendChild(bold);
-  p.appendChild(document.createTextNode(text));
-
-  chat.appendChild(p);
-  chat.scrollTop = chat.scrollHeight;
+function listen(){
+ if(!active){reply("Please activate me first.");return;}
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){reply("Voice recognition is not supported in this browser. Try Chrome.");return;}
+ recognition=new SpeechRecognition();
+ recognition.lang=language.value;
+ recognition.interimResults=false;
+ recognition.onstart=()=>statusText.textContent="Listening...";
+ recognition.onend=()=>statusText.textContent="NOVA is online";
+ recognition.onerror=()=>reply("I couldn't hear you. Please try again.");
+ recognition.onresult=(event)=>{
+  input.value=event.results[0][0].transcript;
+  send();
+ };
+ recognition.start();
 }
 
-function listen() {
-  const SpeechAPI =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (!SpeechAPI) {
-    document.getElementById("status").innerText =
-      "Please use a supported version of Chrome.";
-    return;
-  }
-
-  if (listening && recognition) {
-    recognition.stop();
-    return;
-  }
-
-  recognition = new SpeechAPI();
-  recognition.lang = document.getElementById("language").value;
-  recognition.continuous = false;
-  recognition.interimResults = false;
-
-  recognition.onstart = function() {
-    listening = true;
-    document.getElementById("status").innerText =
-      "NOVA IS LISTENING...";
-  };
-
-  recognition.onresult = function(event) {
-    const words = event.results[0][0].transcript;
-
-    document.getElementById("message").value = words;
-    addMessage("YOU", words);
-    processCommand(words);
-  };
-
-  recognition.onerror = function(event) {
-    document.getElementById("status").innerText =
-      "Voice error: " + event.error;
-  };
-
-  recognition.onend = function() {
-    listening = false;
-    if (document.getElementById("status").innerText ===
-        "NOVA IS LISTENING...") {
-      document.getElementById("status").innerText =
-        "SYSTEM READY";
-    }
-  };
-
-  try {
-    recognition.start();
-  } catch (error) {
-    document.getElementById("status").innerText =
-      "Please try again.";
-  }
+function send(){
+ const text=input.value.trim();
+ if(!text)return;
+ addMessage(text,"user");
+ input.value="";
+ if(!active){
+  reply("Please activate NOVA first.");
+  return;
+ }
+ const answer=getAnswer(text.toLowerCase());
+ reply(answer);
 }
 
-function sendMessage() {
-  const input = document.getElementById("message");
-  const words = input.value.trim();
-
-  if (!words) return;
-
-  addMessage("YOU", words);
-  input.value = "";
-
-  processCommand(words);
+function getAnswer(q){
+ const name=localStorage.getItem("nova_name");
+ if(q.includes("my name is")||q.includes("मेरा नाम")){
+  const n=q.includes("my name is")?
+   q.split("my name is")[1].trim().split(" ")[0]:
+   q.split("मेरा नाम")[1].trim().split(" ")[0];
+  if(n){localStorage.setItem("nova_name",n);return "Nice to meet you, "+n+". I will remember your name.";}
+ }
+ if(q.includes("hello")||q.includes("hi")||q.includes("hey"))
+  return "Hello! How can I help you today?";
+ if(q.includes("your name"))
+  return "My name is NOVA. Your personal assistant.";
+ if(q.includes("my name"))
+  return name?"Your name is "+name+".":"You haven't told me your name yet.";
+ if(q.includes("how are you"))
+  return "All systems operational. Thanks for asking!";
+ if(q.includes("joke"))
+  return "Why did the computer go to the doctor? Because it had a virus!";
+ if(q.includes("time"))
+  return "The current time is "+new Date().toLocaleTimeString();
+ if(q.includes("date"))
+  return "Today's date is "+new Date().toLocaleDateString();
+ if(q.includes("thank"))
+  return "You're welcome! Always ready to help.";
+ if(q.includes("who created you"))
+  return "You are building me! I am NOVA.";
+ if(q.includes("open youtube")){
+  window.open("https://www.youtube.com","_blank");
+  return "Opening YouTube.";
+ }
+ if(q.includes("open google")){
+  window.open("https://www.google.com","_blank");
+  return "Opening Google.";
+ }
+ if(q.includes("play a game")||q.includes("guessing game"))
+  return "Let's play! I am thinking of a number between 1 and 5. Send your guess!";
+ if(["1","2","3","4","5"].includes(q))
+  return "Good guess! I don't have a real random-number game engine yet, but we can add one next.";
+ if(q.includes("नमस्ते")||q.includes("नमस्कार"))
+  return "नमस्कार! म NOVA हुँ। म तपाईंलाई कसरी सहयोग गर्न सक्छु?";
+ if(q.includes("तिम्रो नाम"))
+  return "मेरो नाम NOVA हो।";
+ if(q.includes("नमस्ते")||q.includes("हेलो"))
+  return "नमस्ते! आज म तपाईंलाई कसरी सहयोग गरूँ?";
+ if(q.includes("तुम्हारा नाम"))
+  return "मेरा नाम NOVA है।";
+ return "I don't know that yet, but I am learning. Try asking me about the time, date, jokes or shortcuts.";
 }
 
-function processCommand(words) {
-  const command = words.toLowerCase().trim();
-  let reply = "";
-
-  if (command.includes("hello") ||
-      command.includes("namaste") ||
-      command.includes("नमस्ते")) {
-    reply = "Hello! Nice to hear from you.";
-  }
-
-  else if (command.includes("your name")) {
-    reply = "My name is NOVA, your personal assistant.";
-  }
-
-  else if (command.includes("how are you")) {
-    reply = "I am functioning perfectly. Thank you!";
-  }
-
-  else if (command.includes("joke")) {
-    reply = "Why did the computer go to the doctor? Because it had a virus!";
-  }
-
-  else if (command.includes("time")) {
-    reply = "The time is " +
-      new Date().toLocaleTimeString();
-  }
-
-  else if (command.includes("date")) {
-    reply = "Today's date is " +
-      new Date().toLocaleDateString();
-  }
-
-  else if (command.includes("open youtube")) {
-    reply = "Opening YouTube.";
-    addMessage("NOVA", reply);
-    speak(reply);
-    window.open("https://www.youtube.com", "_blank");
-    return;
-  }
-
-  else if (command.includes("open google")) {
-    reply = "Opening Google.";
-    addMessage("NOVA", reply);
-    speak(reply);
-    window.open("https://www.google.com", "_blank");
-    return;
-  }
-
-  else if (command.includes("thank")) {
-    reply = "You're welcome!";
-  }
-
-  else {
-    reply = "I heard you, but I don't know how to perform that command yet. My AI brain will be connected in a future update.";
-  }
-
-  addMessage("NOVA", reply);
-  speak(reply);
-
-  document.getElementById("status").innerText =
-    "COMMAND COMPLETED";
+function clearChat(){
+ chat.innerHTML="";
+ addMessage("Chat cleared. NOVA is ready.","bot");
 }
 
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
 </script>
-
 </body>
 </html>
